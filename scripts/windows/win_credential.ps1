@@ -18,10 +18,12 @@
     Get       Print the value, for use INSIDE a command substitution only, for example
               export GH_TOKEN="$(pwsh -NoProfile -File scripts/windows/win_credential.ps1 -Action Get -Name gh_kacific_pat)"
               It refuses to print to a terminal, so a stray run cannot leak the value on screen.
+              A pipe is not a terminal: the check is only "stdout is redirected", so a pipe into
+              head or tee prints the full value. Do not test the refusal against a live entry.
     SelfTest  Round-trip a dummy value through CredWrite and CredRead, then delete it.
 
-  Never run Get with the output shown, redirected to a file, or piped into a script that reads
-  the script text from the same stdin. No account email addresses or host addresses are stored in
+  Never run Get with the output shown, redirected to a file, piped into head, tee or a pager, or
+  piped into a script that reads the script text from the same stdin. No account email addresses or host addresses are stored in
   this file by design.
 
   To add another entry name, add it to the ValidateSet on -Name and to $Labels below. Entry names

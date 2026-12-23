@@ -37,8 +37,9 @@
 #   Linux (`pass`):
 #     _gh_tok="$(pass '<KEYCHAIN_ENTRY>' 2>/dev/null)"
 #
-#   Windows (PowerShell + Credential Manager):
-#     $tok = (Get-StoredCredential -Target '<KEYCHAIN_ENTRY>').Password | ConvertFrom-SecureString -AsPlainText
+#   Windows (PowerShell 7 + Credential Manager; direnv is not used on Windows,
+#   see the README "Windows" section and scripts/windows/win_credential.ps1):
+#     $tok = & pwsh -NoProfile -File scripts/windows/win_credential.ps1 -Action Get -Name '<KEYCHAIN_ENTRY>'
 #     if ($tok) { $env:GH_TOKEN = $tok; $env:GITHUB_TOKEN = $tok }
 #
 #   1Password CLI (cross-platform; requires `op signin` first):

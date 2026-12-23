@@ -77,15 +77,23 @@ default, not optional, and hold even where a task prompt does not restate them.
 
 ## What this repo is
 
-A documentation-only canonical reference for the direnv + OS-credential-store GitHub PAT pattern. There is no application code, no CI logic, no runtime here. Just a generic template and prose.
+A canonical reference for the direnv + OS-credential-store GitHub PAT pattern. There is no application code, no CI logic, no runtime here. Just a generic template and prose, plus one opt-in set of Windows helper scripts under `scripts/windows/` (see hard rule 5).
+
+## First pull (bootstrap)
+
+- **Clone:** `git clone https://github.com/Kacific/Kacific-GitHub-MultiPAT` (public, no credentials needed to read). No sibling repos are needed.
+- **Prerequisites:** none to read it. To try the Windows helpers: PowerShell 7 (`pwsh`) and Git for Windows.
+- **Credentials:** a location only. Windows Credential Manager entries `gh_kacific_pat`, `gh_personal_pat`, `asana_sc_pat`, `asana_itsupport_pat`, `nvd_api_key`, or the matching macOS Keychain entries. Never a value.
+- **First verified run (Windows):** `pwsh -NoProfile -File scripts/windows/win_credential.ps1 -Action SelfTest` prints "write, read-back and delete all OK".
+- **Related repos:** none. Consumer repos link here and are deliberately not named.
 
 ## Hard rules — never violated
 
 1. **No real PAT is ever committed.** The `.envrc.example` references a keychain entry **name**, never a token value. If a PR adds a 40-character GitHub token literal, reject it.
 2. **`.envrc` itself is never committed.** The repo's `.gitignore` enforces this. `.envrc.example*` is allow-listed.
-3. **The generic template stays generic.** `.envrc.example` keeps `<KEYCHAIN_ENTRY>` as a placeholder. Concrete entry names belong in **consumer** repos' own `.envrc.example`, not here.
+3. **The generic template stays generic.** `.envrc.example` keeps `<KEYCHAIN_ENTRY>` as a placeholder. Concrete entry names belong in **consumer** repos' own `.envrc.example`, not here. (The Windows helpers carry a fixed allow-list of entry names, the same names the macOS Keychain uses; that is part of the opted-in scripts, not of the template.)
 4. **The README is the single source of truth** for the pattern. Setup, rotation, and non-mac extensibility live there. Consumer repos point at this README rather than re-document.
-5. **No automation.** This repo doesn't run anything. No CI workflows, no scripts, no shell helpers (yet). If a setup helper is added later, it must live in a `scripts/` directory and the README must explicitly opt-in to it.
+5. **No automation, except the Windows helpers.** This repo doesn't run anything. No CI workflows, no setup wizards. The one allowed exception is the Windows credential helpers in `scripts/windows/` (`win_credential.ps1` and `git_credential_github.ps1`); the README's "Windows" section explicitly opts in to them, which is what this rule requires of any script. Any other helper must also live under `scripts/` and be opted in by name in the README. A script here must contain no token, no email address, no host name or IP address and nothing specific to one person's machine or one organisation's internal systems (this repo is public); it reads a secret only from the OS credential store and never prints one.
 
 ## Adding a new vault example to the README
 
@@ -99,7 +107,7 @@ Adding a new vault here does **not** add a `.envrc.example.<vault>` file — the
 
 ## What NOT to do here
 
-- Don't add application code, build tooling, or test harnesses.
+- Don't add application code, build tooling, or test harnesses. Scripts are limited to `scripts/windows/` as hard rule 5 describes.
 - Don't ship organisation-specific or repo-specific concrete `.envrc.example` variants. Those live in their respective consumer repos.
 - Don't mention specific consumer repos by name in this canonical README. The pattern is generic; the consumer list is private to whoever runs it.
 - Don't write a setup wizard / shell-installer until at least three independent operators ask for it. The current pattern is two commands (`security add-generic-password ... -W` then `direnv allow .`); a wizard adds dependency for marginal ergonomic gain.
